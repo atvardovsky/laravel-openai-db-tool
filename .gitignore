@@ -1,0 +1,25 @@
+/vendor/
+/node_modules/
+/.phpunit.cache
+.env
+.env.local
+.env.*.local
+.DS_Store
+.idea/
+.vscode/
+*.log
+/coverage/
+
+# AI Agent development documentation (local-only)
+AGENTS.md
+*SUMMARY*.md
+*AUDIT*.md
+*DEBUG*.md
+*FIXES*.md
+AI_*.md
+MIGRATION_GUIDE.md
+IMPLEMENTATION*.md
+
+# Debug/verification scripts (local-only)
+verify-*.php
+test_*.php
