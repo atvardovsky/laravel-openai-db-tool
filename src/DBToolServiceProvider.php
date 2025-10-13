@@ -96,10 +96,10 @@ class DBToolServiceProvider extends ServiceProvider
             __DIR__ . '/../config/db_tool.php' => config_path('db_tool.php'),
         ], 'config');
 
-        // Publish migrations
+        // Publish migrations with custom tag
         $this->publishes([
             __DIR__ . '/../database/migrations/' => database_path('migrations'),
-        ], 'migrations');
+        ], 'db-tool-migrations');
 
         // Load migrations from package (auto-migration support)
         $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');

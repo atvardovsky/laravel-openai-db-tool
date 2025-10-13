@@ -37,7 +37,16 @@
         }
     },
     "scripts": {
-        "test": "vendor/bin/phpunit"
+        "test": "vendor/bin/phpunit",
+        "post-autoload-dump": [
+            "@php artisan package:discover --ansi || true"
+        ],
+        "post-install-cmd": [
+            "@php artisan vendor:publish --tag=db-tool-migrations --force || true"
+        ],
+        "post-update-cmd": [
+            "@php artisan vendor:publish --tag=db-tool-migrations --force || true"
+        ]
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
