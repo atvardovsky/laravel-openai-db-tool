@@ -13,7 +13,8 @@
         "php": "^8.2",
         "laravel/framework": "^11.0",
         "atvardovsky/laravel-openai-responses-core": "^1.0|dev-main",
-        "yethee/tiktoken": "^0.5"
+        "yethee/tiktoken": "^0.5",
+        "doctrine/dbal": "^3.0|^4.0"
     },
     "require-dev": {
         "phpunit/phpunit": "^10.0|^11.0",
