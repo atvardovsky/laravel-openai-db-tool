@@ -1,6 +1,7 @@
 /vendor/
 /node_modules/
 /.phpunit.cache
+/.phpunit.result.cache
 .env
 .env.local
 .env.*.local
@@ -9,6 +10,7 @@
 .vscode/
 *.log
 /coverage/
+composer.lock
 
 # AI Agent development documentation (local-only)
 AGENTS.md

@@ -1,0 +1,170 @@
+<?php
+
+return [
+    'enabled' => env('DB_TOOL_ENABLED', true),
+    
+    'whitelisted_models' => [
+        'users' => [
+            'table' => 'users',
+            'model' => \App\Models\User::class,
+            'description' => 'System users with authentication and profile information',
+            'business_purpose' => 'Manages user accounts, authentication, and profile data for the application',
+            'date_field' => 'created_at',
+            'allowed_fields' => [
+                'id',
+                'name',
+                'email',
+                'created_at',
+                'updated_at'
+            ],
+            'field_descriptions' => [
+                'id' => 'Unique user identifier (primary key)',
+                'name' => 'User\'s full display name',
+                'email' => 'User\'s email address for authentication and communication',
+                'created_at' => 'Timestamp when user account was created',
+                'updated_at' => 'Timestamp of last profile update'
+            ],
+            'field_types' => [
+                'id' => 'integer',
+                'name' => 'string',
+                'email' => 'string',
+                'created_at' => 'datetime',
+                'updated_at' => 'datetime'
+            ],
+            'pii_fields' => [
+                'email' => 'email',
+                'phone' => 'phone'
+            ],
+            'searchable_fields' => ['name', 'email'],
+            'sortable_fields' => ['name', 'created_at', 'status'],
+            'report_fields' => ['id', 'name', 'status', 'role', 'created_at'],
+            'common_filters' => [
+                ['field' => 'status', 'operator' => '=', 'example_value' => 'active'],
+                ['field' => 'role', 'operator' => '=', 'example_value' => 'user'],
+                ['field' => 'created_at', 'operator' => '>=', 'example_value' => '2024-01-01']
+            ],
+            'relationships' => [
+                'has_many' => [
+                    ['model' => 'orders', 'foreign_key' => 'user_id', 'description' => 'User can have many orders']
+                ]
+            ],
+            'typical_queries' => [
+                'Get active users for reporting',
+                'Find users by role for permissions management',
+                'List recently created users for onboarding tracking'
+            ],
+            'access_patterns' => [
+                'Authentication: Query by email for login',
+                'Profile management: Query by ID for user details',
+                'Reporting: Query by status and date range'
+            ]
+        ],
+        'orders' => [
+            'table' => 'orders',
+            'model' => \App\Models\Order::class,
+            'description' => 'Customer orders with payment and fulfillment tracking',
+            'business_purpose' => 'Manages e-commerce orders including products, payments, and order fulfillment status',
+            'date_field' => 'created_at',
+            'allowed_fields' => [
+                'id',
+                'user_id',
+                'total_cents',
+                'currency',
+                'status',
+                'created_at',
+                'updated_at'
+            ],
+            'field_descriptions' => [
+                'id' => 'Unique order identifier (primary key)',
+                'user_id' => 'Reference to the user who placed the order',
+                'total_cents' => 'Total order value in cents',
+                'currency' => 'Currency code (e.g., USD, EUR)',
+                'status' => 'Order processing status (draft, pending, processing, completed, cancelled)',
+                'created_at' => 'Date and time when order was placed',
+                'updated_at' => 'Date and time when order was last updated'
+            ],
+            'field_types' => [
+                'id' => 'integer',
+                'user_id' => 'integer',
+                'total_cents' => 'integer',
+                'currency' => 'string',
+                'status' => 'enum',
+                'created_at' => 'datetime',
+                'updated_at' => 'datetime'
+            ],
+            'pii_fields' => [],
+            'searchable_fields' => ['status'],
+            'sortable_fields' => ['created_at', 'total_cents', 'status'],
+            'report_fields' => ['id', 'user_id', 'total_cents', 'currency', 'status', 'created_at'],
+            'common_filters' => [
+                ['field' => 'status', 'operator' => '=', 'example_value' => 'completed'],
+                ['field' => 'total_cents', 'operator' => '>=', 'example_value' => '10000'],
+                ['field' => 'created_at', 'operator' => 'BETWEEN', 'example_value' => ['2024-01-01', '2024-01-31']]
+            ],
+            'relationships' => [
+                'belongs_to' => [
+                    ['model' => 'users', 'foreign_key' => 'user_id', 'description' => 'Each order belongs to a customer (user)']
+                ]
+            ],
+            'typical_queries' => [
+                'Get orders by status for fulfillment processing',
+                'Revenue reporting by date range',
+                'Customer order history analysis'
+            ],
+            'access_patterns' => [
+                'Fulfillment: Query by status for processing pipeline',
+                'Customer service: Query by user_id for support',
+                'Reporting: Query by date range for revenue analysis'
+            ]
+        ]
+    ],
+
+    'pii_masking' => [
+        'enabled' => true,
+        'strategies' => [
+            'email' => \Atvardovsky\LaravelOpenAIDBTool\Masking\EmailMasker::class,
+            'phone' => \Atvardovsky\LaravelOpenAIDBTool\Masking\PhoneMasker::class,
+        ]
+    ],
+
+    'security' => [
+        'require_date_filter' => true,
+        'max_limit' => 1000,
+        'default_limit' => 100,
+        'max_date_range_days' => 90,
+        'max_in_values' => 100,
+        'max_offset' => 10000,
+        'allowed_operators' => ['=', '!=', '>', '>=', '<', '<=', 'IN', 'BETWEEN', 'LIKE', 'STARTS_WITH'],
+        'safe_date_operators' => ['>=', '>', 'BETWEEN'],
+        'allowed_aggregates' => ['COUNT', 'SUM', 'AVG', 'MIN', 'MAX'],
+        'max_group_by_fields' => 5,
+    ],
+
+    'response' => [
+        'max_preview_rows' => 10,
+        'max_highlights' => 5
+    ],
+
+    'logging' => [
+        'enabled' => env('DB_TOOL_LOGGING_ENABLED', false), // Disabled by default - core package already logs everything
+        'channel' => env('DB_TOOL_LOGGING_CHANNEL', 'stack'),
+    ],
+
+    'memory' => [
+        'enabled' => true,
+        'query_results_ttl' => env('DB_TOOL_QUERY_RESULTS_TTL', 3600), // 1 hour in seconds (0 = infinite)
+        'conversation_ttl' => env('DB_TOOL_CONVERSATION_TTL', 172800), // 2 days in seconds (0 = infinite)
+        'schema_cache_ttl' => env('DB_TOOL_SCHEMA_CACHE_TTL', 86400), // 1 day in seconds
+        'max_conversation_length' => env('DB_TOOL_MAX_CONVERSATION_LENGTH', 50), // Max queries per conversation
+        'cleanup_frequency' => env('DB_TOOL_CLEANUP_FREQUENCY', 'hourly'), // hourly, daily, weekly
+        'auto_cleanup' => env('DB_TOOL_AUTO_CLEANUP', true), // Enable automatic cleanup
+        'privacy_mode' => env('DB_TOOL_PRIVACY_MODE', false), // Aggressive cleanup for sensitive data
+    ],
+
+    'cleanup' => [
+        'aggressive_cleanup_after' => env('DB_TOOL_AGGRESSIVE_CLEANUP_DAYS', 7), // 7 days for complete removal
+        'soft_delete_period' => env('DB_TOOL_SOFT_DELETE_DAYS', 30), // 30 days before permanent deletion
+        'audit_retention' => env('DB_TOOL_AUDIT_RETENTION_DAYS', 90), // 90 days for audit logs
+        'pii_result_max_age' => env('DB_TOOL_PII_MAX_AGE_HOURS', 2), // 2 hours for PII-containing results
+    ]
+];

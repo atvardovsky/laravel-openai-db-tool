@@ -1,0 +1,50 @@
+{
+    "name": "atvardovsky/laravel-openai-db-tool",
+    "description": "Safe database query tool for Laravel OpenAI Responses Core package",
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Andrey Tvardovsky",
+            "email": "atvardovsky@gmail.com"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "laravel/framework": "^11.0",
+        "atvardovsky/laravel-openai-responses-core": "^1.0|dev-main",
+        "yethee/tiktoken": "^0.5"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.0|^11.0",
+        "orchestra/testbench": "^9.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Atvardovsky\\LaravelOpenAIDBTool\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Atvardovsky\\LaravelOpenAIDBTool\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Atvardovsky\\LaravelOpenAIDBTool\\DBToolServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/phpunit"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/atvardovsky/laravel-openai-responses-core"
+        }
+    ]
+}
